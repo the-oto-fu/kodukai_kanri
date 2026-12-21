@@ -6,12 +6,13 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@types/react-native-typewriter": "^0.7.4",
     "expo": "~54.0.33",
-    "expo-document-picker": "^55.0.13",
+    "expo-document-picker": "~14.0.8",
     "expo-file-system": "~19.0.21",
     "expo-sharing": "~14.0.8",
     "expo-sqlite": "~16.0.10",
