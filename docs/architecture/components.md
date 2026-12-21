@@ -20,7 +20,7 @@
 - `ready` state が `true` になるまで何も表示しない
 - `screen` state（`"top" | "setting" | "history"`）で表示画面を切り替える
 - React Native Paper の `PaperProvider`（`MD3LightTheme`）で全体を包む
-- `Appbar.Header` にタイトル「おこづかい管理」と、ホーム／設定／履歴のアイコンボタンを表示する
+- `Appbar.Header` にタイトル「おこづかい管理」と、`home`(家アイコン)／`cog`(歯車アイコン)／`history`(履歴アイコン)のアイコンボタンを表示する
 - `useSnackbarStore` の状態を購読し、画面上部に `Snackbar` を表示する（表示時間3秒、アイコン押下または自動で閉じる）
 
 ## OsyaberiFukidashi

@@ -52,12 +52,12 @@ flowchart TD
 ```mermaid
 stateDiagram-v2
     [*] --> top: 起動（初期画面）
-    top --> setting: ヘッダー cog
-    top --> history: ヘッダー history
-    setting --> top: ヘッダー home
-    setting --> history: ヘッダー history
-    history --> top: ヘッダー home
-    history --> setting: ヘッダー cog
+    top --> setting: ヘッダー cog(歯車アイコン)
+    top --> history: ヘッダー history(履歴アイコン)
+    setting --> top: ヘッダー home(家アイコン)
+    setting --> history: ヘッダー history(履歴アイコン)
+    history --> top: ヘッダー home(家アイコン)
+    history --> setting: ヘッダー cog(歯車アイコン)
 ```
 
 どの画面からでも、ヘッダーの3アイコンで任意の画面へ直接移動できます。画面を離れるとアンマウントされ、戻るとマウント時の読込が再実行されます。

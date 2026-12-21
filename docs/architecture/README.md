@@ -69,7 +69,7 @@
 1. `index.ts` が `App` をルートコンポーネントとして登録する。
 2. `App.tsx` の初回 `useEffect` で `initDB()` を実行し、必要なテーブルを作成する。
 3. 初期画面として `TopScreen` を表示する。
-4. ヘッダーのアイコンで `top` / `setting` / `history` の画面状態を切り替える。React Navigation 等のルーターは使っていない。
+4. ヘッダーのアイコン（`home`(家アイコン)／`cog`(歯車アイコン)／`history`(履歴アイコン)）で `top` / `setting` / `history` の画面状態を切り替える。React Navigation 等のルーターは使っていない。
 5. 各画面はマウント時に SQLite から必要なデータを読み込む。
 6. 成功・警告・エラーの通知は Zustand の `useSnackbarStore` を経由し、`App.tsx` の `Snackbar` に表示される。
 

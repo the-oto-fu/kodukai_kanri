@@ -6,9 +6,9 @@
 
 | 画面 | ファイル | export 名 | ヘッダーアイコン | 役割 |
 | --- | --- | --- | --- | --- |
-| トップ画面 | `src/screens/TopScreen.tsx` | `TopScreen` | `home` | 残高表示と支出登録 |
-| 設定画面 | `src/screens/SettingScreen.tsx` | `BudgetScreen` | `cog` | 収入、リセット日、固定支出の設定 |
-| 履歴画面 | `src/screens/HistoryScreen.tsx` | `HistoryScreen` | `history` | 対象月の支出履歴の表示、削除、JSON 入出力 |
+| トップ画面 | `src/screens/TopScreen.tsx` | `TopScreen` | `home`(家アイコン) | 残高表示と支出登録 |
+| 設定画面 | `src/screens/SettingScreen.tsx` | `BudgetScreen` | `cog`(歯車アイコン) | 収入、リセット日、固定支出の設定 |
+| 履歴画面 | `src/screens/HistoryScreen.tsx` | `HistoryScreen` | `history`(履歴アイコン) | 対象月の支出履歴の表示、削除、JSON 入出力 |
 
 > 設定画面のファイル名は `SettingScreen.tsx` ですが、コンポーネント名は `BudgetScreen` です。`App.tsx` でも `BudgetScreen` として import されています。
 
@@ -32,7 +32,19 @@
 - フック: `useYearMonth`
 - ストア: `useSnackbarStore`（警告表示）
 - テーブル: `INCOME`（読取）、`FIXED_COSTS`（読取）、`PAYMENTS`（読取・追加）
-- ローカル state: `budget`、`tmpPayment`、`tmpName`、`osyaberi`
+
+### Props
+
+なし（`App.tsx` から props は渡されません）
+
+### State
+
+| state | 型 | 初期値 | 用途 |
+| --- | --- | --- | --- |
+| `budget` | `number` | `0` | 表示する残高（円） |
+| `tmpPayment` | `string` | `""` | 入力中の使用金額 |
+| `tmpName` | `string` | `""` | 入力中の「何に使ったか」 |
+| `osyaberi` | `boolean` | `false` | 吹き出しを表示するかどうか |
 
 ## 設定画面（BudgetScreen / SettingScreen）
 
@@ -54,7 +66,21 @@
 - フック: `useYearMonth`
 - ストア: `useSnackbarStore`（成功・エラー表示）
 - テーブル: `INCOME`（読取・UPSERT）、`RESET_DAY`（読取・置換）、`FIXED_COSTS`（読取・追加・削除）
-- ローカル state: `income`、`resetDay`、`tmpFixedName`、`tmpFixedPrice`、`fixedCosts`、`isAvoiding`
+
+### Props
+
+なし（`App.tsx` から props は渡されません）
+
+### State
+
+| state | 型 | 初期値 | 用途 |
+| --- | --- | --- | --- |
+| `income` | `number \| undefined` | `undefined` | 入力・表示中の今月の収入 |
+| `resetDay` | `number \| undefined` | `undefined` | 入力・表示中のリセット日 |
+| `tmpFixedName` | `string` | `""` | 入力中の固定支出の名前 |
+| `tmpFixedPrice` | `number \| undefined` | `undefined` | 入力中の固定支出の金額 |
+| `fixedCosts` | `{ ID: number; NAME: string; PRICE: number }[]` | `[]` | 表示中の固定支出一覧 |
+| `isAvoiding` | `boolean` | `false` | `KeyboardAvoidingView` を有効にするかどうか |
 
 ## 履歴画面（HistoryScreen）
 
@@ -80,8 +106,17 @@
 - ストア: `useSnackbarStore`（成功・エラー表示）
 - テーブル: `PAYMENTS`（読取・削除・全削除・追加）
 - 外部モジュール: `expo-document-picker`、`expo-file-system`、`expo-sharing`
-- ローカル state: `payments`
 - 画面内ローカルコンポーネント: `Divider`（一覧の区切り線）
+
+### Props
+
+なし（`App.tsx` から props は渡されません）
+
+### State
+
+| state | 型 | 初期値 | 用途 |
+| --- | --- | --- | --- |
+| `payments` | `any[]` | `[]` | 表示中の対象月の支出履歴 |
 
 ## 画面とテーブルの対応
 
