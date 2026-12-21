@@ -40,8 +40,11 @@ export default function HistoryScreen() {
         file.delete();
       }
 
-      // 2. ファイル書き込み
-      file.write(JSON.stringify(payments));
+      // 2. 全期間の履歴を取得してファイルへ書き込み
+      const allPayments = db.getAllSync<any>(
+        "SELECT * FROM PAYMENTS ORDER BY CREATED_AT ASC, ID ASC",
+      );
+      file.write(JSON.stringify(allPayments));
 
       // 3. 共有可能かチェック（iOS対策）
       const canShare = await Sharing.isAvailableAsync();
@@ -76,19 +79,41 @@ export default function HistoryScreen() {
         const file = new File(uri);
         const content = file.textSync();
         const json = JSON.parse(content);
+        if (!Array.isArray(json)) {
+          throw new Error("Imported JSON is not an array");
+        }
 
-        // 要トランザクション化
-        db.runSync("DELETE FROM PAYMENTS");
+        let importedCount = 0;
+        let skippedCount = 0;
 
-        json.forEach((e: any) => {
-          db.runSync(
-            "INSERT INTO PAYMENTS (YEAR_MONTH, NAME, PRICE, CREATED_AT) VALUES (?, ?, ?, ?)",
-            [e.YEAR_MONTH, e.NAME, e.PRICE, e.CREATED_AT],
-          );
+        // 既存データを保持したまま、重複を除いて追加する。
+        // IDはインポート元の値を使わず、AUTOINCREMENTで新規採番する。
+        db.withTransactionSync(() => {
+          json.forEach((e: any) => {
+            const duplicate = db.getFirstSync<any>(
+              `SELECT ID FROM PAYMENTS
+               WHERE CREATED_AT IS ? AND NAME IS ? AND PRICE IS ?
+               LIMIT 1`,
+              [e.CREATED_AT, e.NAME, e.PRICE],
+            );
+
+            if (duplicate) {
+              skippedCount += 1;
+              return;
+            }
+
+            db.runSync(
+              "INSERT INTO PAYMENTS (YEAR_MONTH, NAME, PRICE, CREATED_AT) VALUES (?, ?, ?, ?)",
+              [e.YEAR_MONTH, e.NAME, e.PRICE, e.CREATED_AT],
+            );
+            importedCount += 1;
+          });
         });
-        // 要トランザクション化ここまで
 
-        showSnackbar("履歴のインポートが完了しました", "success");
+        showSnackbar(
+          `履歴のインポートが完了しました（追加${importedCount}件、重複スキップ${skippedCount}件）`,
+          "success",
+        );
 
         load();
       }
