@@ -84,7 +84,7 @@ flowchart LR
     setting -->|"読取・追加・削除"| fixed
     setting -->|"読取・置換"| reset
 
-    history -->|"読取・削除・全置換"| payments
+    history -->|"読取・削除・追加"| payments
 
     hook -->|"読取"| reset
     top -.->|"対象年月を取得"| hook
@@ -187,10 +187,10 @@ flowchart LR
     screen -->|"エクスポート: JSON 書き出し"| exportFile
     exportFile --> share
     picker --> importJson
-    importJson -->|"インポート: 全削除後に INSERT"| payments
+    importJson -->|"インポート: 重複を除いて INSERT"| payments
 ```
 
-注意: エクスポートは対象月分のみ、インポートは `PAYMENTS` 全件の置き換えです（[screens.md](./screens.md) 参照）。
+注意: エクスポートは全期間分、インポートは既存データを保持して重複を除く追加です（[screens.md](./screens.md) 参照）。
 
 ## 依存関係のまとめ
 
