@@ -8,17 +8,32 @@ import { db } from "../db/database";
 import { useYearMonth } from "../hooks/useYearMonth";
 import { useSnackbarStore } from "../stores/snackbarStore";
 
+// YYYY-MM形式の年月を、指定した月数だけずらす
+const shiftYearMonth = (yearMonth: string, diff: number) => {
+  const [year, month] = yearMonth.split("-").map(Number);
+  const date = new Date(year, month - 1 + diff, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+};
+
 export default function HistoryScreen() {
   const [payments, setPayments] = useState<any[]>([]);
 
   const { getTargetYearMonth } = useYearMonth();
+  const targetYearMonth = getTargetYearMonth();
+  const [displayYearMonth, setDisplayYearMonth] = useState(targetYearMonth);
 
-  const load = () => {
+  const load = (yearMonth: string = displayYearMonth) => {
     const payments = db.getAllSync<any>(
       "SELECT * FROM PAYMENTS WHERE YEAR_MONTH = ? ORDER BY CREATED_AT DESC",
-      [getTargetYearMonth()],
+      [yearMonth],
     );
     setPayments(payments);
+  };
+
+  const changeMonth = (diff: number) => {
+    const next = shiftYearMonth(displayYearMonth, diff);
+    setDisplayYearMonth(next);
+    load(next);
   };
 
   const { showSnackbar } = useSnackbarStore();
@@ -129,6 +144,25 @@ export default function HistoryScreen() {
 
   return (
     <>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          paddingTop: 10,
+        }}
+      >
+        <IconButton icon="chevron-left" onPress={() => changeMonth(-1)} />
+        <Text style={{ fontSize: 20, fontWeight: "bold" }}>
+          {displayYearMonth.replace("-", "年")}月
+          {displayYearMonth === targetYearMonth ? "（対象月）" : ""}
+        </Text>
+        <IconButton
+          icon="chevron-right"
+          onPress={() => changeMonth(1)}
+          disabled={displayYearMonth >= targetYearMonth}
+        />
+      </View>
       <View style={{ flex: 1, padding: 20 }}>
         <FlatList
           contentContainerStyle={{ paddingBottom: 120 }}
