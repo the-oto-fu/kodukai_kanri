@@ -4,6 +4,7 @@ import * as Sharing from "expo-sharing";
 import { useEffect, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 import { Button, IconButton } from "react-native-paper";
+import { carryOverNegative } from "../db/carryOver";
 import { db } from "../db/database";
 import { useYearMonth } from "../hooks/useYearMonth";
 import { useSnackbarStore } from "../stores/snackbarStore";
@@ -113,6 +114,17 @@ export default function HistoryScreen() {
 
         let importedCount = 0;
         let skippedCount = 0;
+
+        // インポートで対象月の履歴が1件以上になる前に、持ち越し判定を挟む。
+        // インポートデータ自体に対象月の「前月マイナス分」が含まれる場合は、
+        // 二重に登録しないよう判定を行わない。
+        const hasCarryOverInJson = json.some(
+          (e: any) =>
+            e.YEAR_MONTH === targetYearMonth && e.NAME === "前月マイナス分",
+        );
+        if (!hasCarryOverInJson) {
+          carryOverNegative(targetYearMonth);
+        }
 
         // 既存データを保持したまま、重複を除いて追加する。
         // IDはインポート元の値を使わず、AUTOINCREMENTで新規採番する。
