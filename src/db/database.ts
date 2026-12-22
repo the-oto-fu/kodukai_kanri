@@ -26,10 +26,5 @@ export const initDB = () => {
     CREATE TABLE IF NOT EXISTS RESET_DAY (
       DAY INTEGER PRIMARY KEY
     );
-
-    CREATE TABLE IF NOT EXISTS CARRY_OVER_CHECKS (
-      YEAR_MONTH TEXT PRIMARY KEY,
-      CHECKED_AT TEXT DEFAULT (DATETIME('now', 'localtime'))
-    );
   `);
 };
