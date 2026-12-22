@@ -21,6 +21,13 @@ export default function HistoryScreen() {
   const { getTargetYearMonth } = useYearMonth();
   const targetYearMonth = getTargetYearMonth();
   const [displayYearMonth, setDisplayYearMonth] = useState(targetYearMonth);
+  const [resetDaySet, setResetDaySet] = useState(true);
+
+  const checkResetDay = () => {
+    const resetDay = db.getFirstSync<any>("SELECT DAY FROM RESET_DAY");
+    setResetDaySet(!!resetDay);
+    return !!resetDay;
+  };
 
   const load = (yearMonth: string = displayYearMonth) => {
     const payments = db.getAllSync<any>(
@@ -40,6 +47,12 @@ export default function HistoryScreen() {
 
   useEffect(() => {
     load();
+    if (!checkResetDay()) {
+      showSnackbar(
+        "リセット日が設定されていません。設定画面でリセット日を設定してください",
+        "warn",
+      );
+    }
   }, []);
 
   const remove = (id: number) => {
@@ -130,6 +143,13 @@ export default function HistoryScreen() {
           "success",
         );
 
+        if (!checkResetDay()) {
+          showSnackbar(
+            "リセット日が設定されていないため、履歴が正しく表示されない場合があります。設定画面でリセット日を設定してください",
+            "warn",
+          );
+        }
+
         load();
       }
     } catch (error) {
@@ -144,6 +164,18 @@ export default function HistoryScreen() {
 
   return (
     <>
+      {!resetDaySet && (
+        <Text
+          style={{
+            textAlign: "center",
+            color: "#b3261e",
+            paddingTop: 10,
+            paddingHorizontal: 20,
+          }}
+        >
+          リセット日が設定されていません。設定画面でリセット日を設定してください。
+        </Text>
+      )}
       <View
         style={{
           flexDirection: "row",
