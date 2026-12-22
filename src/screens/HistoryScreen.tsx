@@ -129,8 +129,9 @@ export default function HistoryScreen() {
 
   return (
     <>
-      <View style={{ padding: 20 }}>
+      <View style={{ flex: 1, padding: 20 }}>
         <FlatList
+          contentContainerStyle={{ paddingBottom: 120 }}
           data={payments}
           //一意となるkeyをidで管理
           keyExtractor={(item) => item.ID}
