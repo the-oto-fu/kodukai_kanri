@@ -22,11 +22,38 @@ export default function TopScreen() {
   const { getTargetYearMonth } = useYearMonth();
   const { showSnackbar } = useSnackbarStore();
 
-  // 前月の残高がマイナスの場合、その分を「前月マイナス分」として
-  // 対象月の履歴に1レコード追加して持ち越す。
-  // 前月の収入が未設定の場合は判定できないため何もしない。
-  // すでに対象月に「前月マイナス分」がある場合は追加しない。
+  // 月が切り替わった初回だけ、前月の残高がマイナスの場合に
+  // その分を「前月マイナス分」として対象月の履歴に1レコード追加して持ち越す。
+  // 初回判定は CARRY_OVER_CHECKS に対象月の記録があるかどうかで行う。
+  // 対象月にすでに履歴レコードがある場合も初回ではないものとして扱う。
+  // 一度判定したら記録を残すため、「前月マイナス分」を手動で削除しても再追加されない。
+  // 前月の収入が未設定の場合は判定できないため何もしない（記録も残さない）。
+  // すでに対象月に「前月マイナス分」がある場合は追加しない（重複防止）。
   const carryOverNegative = (targetYearMonth: string) => {
+    const checked = db.getFirstSync<any>(
+      "SELECT YEAR_MONTH FROM CARRY_OVER_CHECKS WHERE YEAR_MONTH = ?",
+      [targetYearMonth],
+    );
+    if (checked) {
+      return;
+    }
+
+    const markChecked = () => {
+      db.runSync(
+        "INSERT OR IGNORE INTO CARRY_OVER_CHECKS (YEAR_MONTH) VALUES (?)",
+        [targetYearMonth],
+      );
+    };
+
+    const targetPayments = db.getAllSync<any>(
+      "SELECT ID FROM PAYMENTS WHERE YEAR_MONTH = ? LIMIT 1",
+      [targetYearMonth],
+    );
+    if (targetPayments.length > 0) {
+      markChecked();
+      return;
+    }
+
     const [year, month] = targetYearMonth.split("-").map(Number);
     const prevDate = new Date(year, month - 2, 1);
     const prevYearMonth = `${prevDate.getFullYear()}-${String(
@@ -56,6 +83,7 @@ export default function TopScreen() {
     const prevBalance =
       prevIncome.INCOME_PRICE - totalCosts - totalPrevPayments;
     if (prevBalance >= 0) {
+      markChecked();
       return;
     }
 
@@ -64,6 +92,7 @@ export default function TopScreen() {
       [targetYearMonth, "前月マイナス分"],
     );
     if (existing) {
+      markChecked();
       return;
     }
 
@@ -71,6 +100,7 @@ export default function TopScreen() {
       "INSERT INTO PAYMENTS (YEAR_MONTH, NAME, PRICE) VALUES (?, ?, ?)",
       [targetYearMonth, "前月マイナス分", -prevBalance],
     );
+    markChecked();
   };
 
   const load = () => {
