@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View } from "react-native";
+import { BackHandler, View } from "react-native";
 import {
   Appbar,
   MD3LightTheme,
@@ -40,6 +40,21 @@ export default function App() {
 
     setReady(true);
   }, []);
+
+  // Androidの戻るボタンで画面が隠れないようにする。
+  // トップ画面以外ではトップ画面に戻り、トップ画面では何もしない。
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        if (screen !== "top") {
+          setScreen("top");
+        }
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [screen]);
 
   return ready ? (
     <PaperProvider theme={MD3LightTheme}>
