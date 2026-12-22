@@ -4,8 +4,8 @@ import * as Sharing from "expo-sharing";
 import { useEffect, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 import { Button, IconButton } from "react-native-paper";
-import { carryOverNegative } from "../db/carryOver";
 import { db } from "../db/database";
+import { useCarryOver } from "../hooks/useCarryOver";
 import { useYearMonth } from "../hooks/useYearMonth";
 import { useSnackbarStore } from "../stores/snackbarStore";
 
@@ -20,6 +20,7 @@ export default function HistoryScreen() {
   const [payments, setPayments] = useState<any[]>([]);
 
   const { getTargetYearMonth } = useYearMonth();
+  const { carryOverNegative } = useCarryOver();
   const targetYearMonth = getTargetYearMonth();
   const [displayYearMonth, setDisplayYearMonth] = useState(targetYearMonth);
   const [resetDaySet, setResetDaySet] = useState(true);

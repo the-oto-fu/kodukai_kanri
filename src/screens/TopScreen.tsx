@@ -9,8 +9,8 @@ import {
 } from "react-native";
 import { Button, TextInput } from "react-native-paper";
 import OsyaberiFukidashi from "../components/OsyaberiFukidashi";
-import { carryOverNegative } from "../db/carryOver";
 import { db } from "../db/database";
+import { useCarryOver } from "../hooks/useCarryOver";
 import { useYearMonth } from "../hooks/useYearMonth";
 import { useSnackbarStore } from "../stores/snackbarStore";
 
@@ -21,6 +21,7 @@ export default function TopScreen() {
   const [osyaberi, setOsyaberi] = useState(false);
 
   const { getTargetYearMonth } = useYearMonth();
+  const { carryOverNegative } = useCarryOver();
   const { showSnackbar } = useSnackbarStore();
 
   const load = () => {
