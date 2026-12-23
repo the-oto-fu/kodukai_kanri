@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { BackHandler, View } from "react-native";
+import { View } from "react-native";
 import {
   Appbar,
   MD3LightTheme,
   Provider as PaperProvider,
   Snackbar,
 } from "react-native-paper";
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from "react-native-safe-area-context";
 import { initDB } from "./src/db/database";
 import HistoryScreen from "./src/screens/HistoryScreen";
 import BudgetScreen from "./src/screens/SettingScreen";
@@ -41,56 +45,48 @@ export default function App() {
     setReady(true);
   }, []);
 
-  // Androidの戻るボタンで画面が隠れないようにする。
-  // トップ画面以外ではトップ画面に戻り、トップ画面では何もしない。
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener(
-      "hardwareBackPress",
-      () => {
-        if (screen !== "top") {
-          setScreen("top");
-        }
-        return true;
-      },
-    );
-    return () => subscription.remove();
-  }, [screen]);
-
   return ready ? (
-    <PaperProvider theme={MD3LightTheme}>
-      <View style={{ flex: 1, backgroundColor: "white" }}>
-        {/* ヘッダー */}
-        <Appbar.Header>
-          <Appbar.Content title="おこづかい管理" />
-          <Appbar.Action icon="home" onPress={() => setScreen("top")} />
-          <Appbar.Action icon="cog" onPress={() => setScreen("setting")} />
-          <Appbar.Action icon="history" onPress={() => setScreen("history")} />
-        </Appbar.Header>
+    <SafeAreaProvider>
+      <PaperProvider theme={MD3LightTheme}>
+        {/* Androidの戻るボタン等のシステム表示と画面内容が重ならないよう、
+            下側にセーフエリア分の余白を確保する（戻るボタンの挙動は変えない） */}
+        <SafeAreaView
+          edges={["bottom"]}
+          style={{ flex: 1, backgroundColor: "white" }}
+        >
+          {/* ヘッダー */}
+          <Appbar.Header>
+            <Appbar.Content title="おこづかい管理" />
+            <Appbar.Action icon="home" onPress={() => setScreen("top")} />
+            <Appbar.Action icon="cog" onPress={() => setScreen("setting")} />
+            <Appbar.Action icon="history" onPress={() => setScreen("history")} />
+          </Appbar.Header>
 
-        {/* 画面 */}
-        <View style={{ flex: 1 }}>
-          {screen === "top" && <TopScreen />}
-          {screen === "setting" && <BudgetScreen />}
-          {screen === "history" && <HistoryScreen />}
+          {/* 画面 */}
+          <View style={{ flex: 1 }}>
+            {screen === "top" && <TopScreen />}
+            {screen === "setting" && <BudgetScreen />}
+            {screen === "history" && <HistoryScreen />}
 
-          <Snackbar
-            wrapperStyle={{ top: 1 }}
-            visible={snackbarVisible}
-            icon={snackbarIcon}
-            onIconPress={() => hideSnackbar()}
-            onDismiss={() => hideSnackbar()}
-            duration={3000}
-            theme={{
-              colors: {
-                inverseSurface: snackbarBackGroundColor,
-                inverseOnSurface: snackbarTextColor,
-              },
-            }}
-          >
-            {snackbarMessage}
-          </Snackbar>
-        </View>
-      </View>
-    </PaperProvider>
+            <Snackbar
+              wrapperStyle={{ top: 1 }}
+              visible={snackbarVisible}
+              icon={snackbarIcon}
+              onIconPress={() => hideSnackbar()}
+              onDismiss={() => hideSnackbar()}
+              duration={3000}
+              theme={{
+                colors: {
+                  inverseSurface: snackbarBackGroundColor,
+                  inverseOnSurface: snackbarTextColor,
+                },
+              }}
+            >
+              {snackbarMessage}
+            </Snackbar>
+          </View>
+        </SafeAreaView>
+      </PaperProvider>
+    </SafeAreaProvider>
   ) : null;
 }
