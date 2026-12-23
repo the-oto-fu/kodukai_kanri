@@ -8,6 +8,9 @@ import { db } from "../db/database";
 import { useYearMonth } from "../hooks/useYearMonth";
 import { useSnackbarStore } from "../stores/snackbarStore";
 
+const RESET_DAY_WARNING_MESSAGE =
+  "リセット日を設定しないと正しく履歴が表示されません";
+
 // YYYY-MM形式の年月を、指定した月数だけずらす
 const shiftYearMonth = (yearMonth: string, diff: number) => {
   const [year, month] = yearMonth.split("-").map(Number);
@@ -21,11 +24,9 @@ export default function HistoryScreen() {
   const { getTargetYearMonth } = useYearMonth();
   const targetYearMonth = getTargetYearMonth();
   const [displayYearMonth, setDisplayYearMonth] = useState(targetYearMonth);
-  const [resetDaySet, setResetDaySet] = useState(true);
 
   const checkResetDay = () => {
     const resetDay = db.getFirstSync<any>("SELECT DAY FROM RESET_DAY");
-    setResetDaySet(!!resetDay);
     return !!resetDay;
   };
 
@@ -48,10 +49,7 @@ export default function HistoryScreen() {
   useEffect(() => {
     load();
     if (!checkResetDay()) {
-      showSnackbar(
-        "リセット日が設定されていません。設定画面でリセット日を設定してください",
-        "warn",
-      );
+      showSnackbar(RESET_DAY_WARNING_MESSAGE, "warn");
     }
   }, []);
 
@@ -144,10 +142,7 @@ export default function HistoryScreen() {
         );
 
         if (!checkResetDay()) {
-          showSnackbar(
-            "リセット日が設定されていないため、履歴が正しく表示されない場合があります。設定画面でリセット日を設定してください",
-            "warn",
-          );
+          showSnackbar(RESET_DAY_WARNING_MESSAGE, "warn");
         }
 
         load();
@@ -164,18 +159,6 @@ export default function HistoryScreen() {
 
   return (
     <>
-      {!resetDaySet && (
-        <Text
-          style={{
-            textAlign: "center",
-            color: "#b3261e",
-            paddingTop: 10,
-            paddingHorizontal: 20,
-          }}
-        >
-          リセット日が設定されていません。設定画面でリセット日を設定してください。
-        </Text>
-      )}
       <View
         style={{
           flexDirection: "row",
