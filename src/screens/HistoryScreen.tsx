@@ -27,6 +27,8 @@ export default function HistoryScreen() {
 
   const checkResetDay = () => {
     const resetDay = db.getFirstSync<any>("SELECT DAY FROM RESET_DAY");
+    // レコードがあればオブジェクト、なければundefinedになるため、
+    // !!で真偽値に変換して「リセット日が設定済みかどうか」を返す
     return !!resetDay;
   };
 
