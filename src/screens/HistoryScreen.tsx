@@ -163,6 +163,12 @@ export default function HistoryScreen() {
           disabled={displayYearMonth >= targetYearMonth}
         />
       </View>
+      <Text
+        style={{ textAlign: "center", fontSize: 18, paddingBottom: 5 }}
+      >
+        合計: {payments.reduce((sum, e) => sum + e.PRICE, 0).toLocaleString()}
+        円（{payments.length}件）
+      </Text>
       <View style={{ flex: 1, padding: 20 }}>
         <FlatList
           contentContainerStyle={{ paddingBottom: 120 }}
