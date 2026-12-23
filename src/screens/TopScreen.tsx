@@ -10,6 +10,7 @@ import {
 import { Button, TextInput } from "react-native-paper";
 import OsyaberiFukidashi from "../components/OsyaberiFukidashi";
 import { db } from "../db/database";
+import { useCarryOver } from "../hooks/useCarryOver";
 import { useYearMonth } from "../hooks/useYearMonth";
 import { useSnackbarStore } from "../stores/snackbarStore";
 
@@ -20,10 +21,12 @@ export default function TopScreen() {
   const [osyaberi, setOsyaberi] = useState(false);
 
   const { getTargetYearMonth } = useYearMonth();
+  const { carryOverNegative } = useCarryOver();
   const { showSnackbar } = useSnackbarStore();
 
   const load = () => {
     const targertYearMonth = getTargetYearMonth();
+    carryOverNegative(targertYearMonth);
 
     // 現日時に対応する収入を取得
     const income = db.getFirstSync<any>(
@@ -57,9 +60,12 @@ export default function TopScreen() {
   }, []);
 
   const addPayment = () => {
+    const targetYearMonth = getTargetYearMonth();
+    // 支出登録で対象月の履歴が1件以上になる前に、持ち越し判定を挟む
+    carryOverNegative(targetYearMonth);
     db.runSync(
       "INSERT INTO PAYMENTS (YEAR_MONTH, NAME, PRICE) VALUES (?, ?, ?)",
-      [getTargetYearMonth(), tmpName, Number(tmpPayment)],
+      [targetYearMonth, tmpName, Number(tmpPayment)],
     );
     setTmpPayment("");
     setTmpName("");
