@@ -8,6 +8,9 @@ import { db } from "../db/database";
 import { useYearMonth } from "../hooks/useYearMonth";
 import { useSnackbarStore } from "../stores/snackbarStore";
 
+const RESET_DAY_WARNING_MESSAGE =
+  "リセット日を設定しないと正しく履歴が表示されません";
+
 // YYYY-MM形式の年月を、指定した月数だけずらす
 const shiftYearMonth = (yearMonth: string, diff: number) => {
   const [year, month] = yearMonth.split("-").map(Number);
@@ -21,6 +24,13 @@ export default function HistoryScreen() {
   const { getTargetYearMonth } = useYearMonth();
   const targetYearMonth = getTargetYearMonth();
   const [displayYearMonth, setDisplayYearMonth] = useState(targetYearMonth);
+
+  const checkResetDay = () => {
+    const resetDay = db.getFirstSync<any>("SELECT DAY FROM RESET_DAY");
+    // レコードがあればオブジェクト、なければundefinedになるため、
+    // !!で真偽値に変換して「リセット日が設定済みかどうか」を返す
+    return !!resetDay;
+  };
 
   const load = (yearMonth: string = displayYearMonth) => {
     const payments = db.getAllSync<any>(
@@ -40,6 +50,9 @@ export default function HistoryScreen() {
 
   useEffect(() => {
     load();
+    if (!checkResetDay()) {
+      showSnackbar(RESET_DAY_WARNING_MESSAGE, "warn");
+    }
   }, []);
 
   const remove = (id: number) => {
@@ -129,6 +142,10 @@ export default function HistoryScreen() {
           `履歴のインポートが完了しました（追加${importedCount}件、重複スキップ${skippedCount}件）`,
           "success",
         );
+
+        if (!checkResetDay()) {
+          showSnackbar(RESET_DAY_WARNING_MESSAGE, "warn");
+        }
 
         load();
       }
